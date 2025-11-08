@@ -3,8 +3,13 @@ import {Post} from "../model/post.js";
 import {HttpError} from "../errorHandler/HttpError.js";
 import {UserService} from "./UserService.js";
 import {myLogger} from "../utils/logger.js";
+import {Readable} from "node:stream";
+import fs from "fs";
+import {PostPersistanceFileService} from "./PostPersistanceFileService.js";
+import {pipeline} from "node:stream/promises";
+import {userServiceEmbedded, UserServiceEmbedded} from "./UserServiceEmbedded.js";
 
-export class PostServiceEmbedded implements PostService {
+export class PostServiceEmbedded implements PostService, PostPersistanceFileService {
 
     private posts: Post[] = [{id: 1, userId: 7, title: "First post", text: "First post text"}];
 
@@ -28,9 +33,9 @@ export class PostServiceEmbedded implements PostService {
         return true;
     }
 
-    removePost(postId: number): Post {
+    removePost(postId: number) {
         const index = this.posts.findIndex(p => p.id === postId)
-        return index === -1 ? null : this.users.splice(index, 1)[0];
+        return index === -1 ? null : this.posts.splice(index, 1)[0];
     }
 
     getPostsByUserName(userName: string): Post[] {
@@ -42,19 +47,18 @@ export class PostServiceEmbedded implements PostService {
         return [...posts]
     }
 
-    savePostsToFile(): Promise<void> {
+    async savePostsToFile(): Promise<void> {
         const data = JSON.stringify(this.posts);
         const src = Readable.from([data], {objectMode: false});
         const dest = fs.createWriteStream("posts.txt", {encoding: "utf8"});
 
-        return pipeline(src, dest)
-            .then(() => {
-                myLogger.toFile("Posts were successfully saved to file");
-            })
-            .catch((err) => {
-                myLogger.toFile("Error! Posts not saved!!!");
-                throw err;
-            });
+        try {
+            await pipeline(src, dest);
+            myLogger.toFile("Posts were successfully saved to file");
+        } catch (err) {
+            myLogger.toFile("Error! Posts not saved!!!");
+            throw err;
+        }
     }
 
     restorePostsFromFile(): Promise<void> {
@@ -92,4 +96,4 @@ export class PostServiceEmbedded implements PostService {
     }
 }
 
-export const postServiceEmbedded = new PostServiceEmbedded();
+export const postServiceEmbedded = new PostServiceEmbedded(userServiceEmbedded);

@@ -1,6 +1,6 @@
 import {userServiceEmbedded} from "../service/UserServiceEmbedded.js";
 import {UserService} from "../service/UserService.js";
-import {parsBody, responseJson, responseText} from "../utils/tools.js";
+import {responseJson, responseText} from "../utils/tools.js";
 import {User} from "../model/user.js";
 import {Request, Response} from "express";
 import {userSchema} from "../joiSchemas/userSchema.js";
@@ -13,7 +13,7 @@ export class UserController {
 
     async addUser(req: Request, res: Response) {
 
-        try {
+        // try {
            //const body = await parsBody(req);
             const body = req.body; //заменили благодаря использованию миддлВара джейсон в сервере
 
@@ -26,14 +26,14 @@ export class UserController {
                 responseText(res, 201, "User was successfully added")
             } else {
                 //responseText(res, 409, "User already exists")
-                throw new Error("User already exists")
+                throw new HttpError(409,"User already exists")
 
             }
-        } catch (e) {
-            const err = e as Error;
-             //responseText(res, 400, err.message)
-            throw new Error("Error" + err.message)
-        }
+        // } catch (e) {
+        //     const err = e as Error;
+        //      //responseText(res, 400, err.message)
+        //     throw new Error("Error" + err.message)
+        // }
     }
 
     getAllUsers(req: Request, res: Response) {
