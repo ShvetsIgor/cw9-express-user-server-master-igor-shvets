@@ -42,8 +42,10 @@ export class UserController {
     }
 
     removeUser(req: Request, res: Response) {
-         const urlObj = new URL(req.url!, `http://${req.headers.host}`);
-         const id = urlObj.searchParams.get('userId')
+         // const urlObj = new URL(req.url!, `http://${req.headers.host}`);
+         // const id = urlObj.searchParams.get('userId')
+        const {userId} = req.query;
+        const id = userId as string;
 
         if(id){
             const removed = this.userService.removeUser(+id);
@@ -81,6 +83,15 @@ export class UserController {
             else responseText(res, 404,`User with id ${userId} not found`);
         }
 
+    }
+
+    getUserByName(req: Request, res: Response){
+        const {userName} = req.query;
+        const result = this.userService.getUserByName(userName as string);
+        if(result)
+            responseJson(res, 200, result);
+        else
+            throw new HttpError(404, `User with userName ${userName} not found`);
     }
 }
 

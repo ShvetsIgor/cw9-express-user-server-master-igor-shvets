@@ -41,7 +41,7 @@ export class UserServiceEmbedded implements UserService, UserPersistanceFileServ
         return false;
     }
 
-    getUserByUserName(userName: string): User {
+    getUserByName(userName: string): User {
         const user = this.users.find(u => u.userName === userName);
         if (!user) throw new HttpError(404, "User not found");
         return user;

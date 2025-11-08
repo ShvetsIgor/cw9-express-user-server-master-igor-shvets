@@ -28,3 +28,6 @@ userRouter.delete('/',  (req, res) => {
 userRouter.patch('/',  (req, res) => {
     controller.updateUser(req, res);
 })
+userRouter.get('/byName', (req, res) => {
+    controller.getUserByName(req,res);
+})

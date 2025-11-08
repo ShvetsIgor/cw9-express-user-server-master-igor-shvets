@@ -32,15 +32,18 @@ export class PostController {
             throw new HttpError(400, "No request params found");
     }
 
-    getPostsByUserName(req: Request, res: Response) {
+    getPostsByName(req: Request, res: Response) {
 
         const {userName} = req.params;
 
-        const result = this.postService.getPostsByUserName(userName as string);
+        const result = this.postService.getPostsByName(userName as string);
         if (result?.length === 0)
             throw new HttpError(404, `Post with userName ${userName} not found`);
         if (result) {
             responseJson(res, 200, result);
+        }
+        else {
+            throw new HttpError(404, `Post with userName ${userName} not found`);
         }
     }
 
@@ -51,11 +54,8 @@ export class PostController {
         if (error)
             throw new HttpError(400, error.message);
 
-        const result = this.postService.addPost(body as Post)
-        if (result)
-            responseText(res, 201, "Post was successfully added")
-        else
-            throw new HttpError(409, "Post already exists")
+        this.postService.addPost(body as Post)
+        return responseJson(res, 201, "Post was successfully added");
     }
 
     removePost(req: Request, res: Response) {

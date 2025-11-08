@@ -6,5 +6,5 @@ export interface UserService {
     getAllUsers():User[];
     getUserById(userId:number):User | undefined;
     updateUser(userId:number, newName:string):boolean;
-    getUserByUserName(userName:string):User | undefined;
+    getUserByName(userName:string):User | undefined;
 }

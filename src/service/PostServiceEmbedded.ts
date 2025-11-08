@@ -7,7 +7,7 @@ import {Readable} from "node:stream";
 import fs from "fs";
 import {PostPersistanceFileService} from "./PostPersistanceFileService.js";
 import {pipeline} from "node:stream/promises";
-import {userServiceEmbedded, UserServiceEmbedded} from "./UserServiceEmbedded.js";
+import {userServiceEmbedded} from "./UserServiceEmbedded.js";
 
 export class PostServiceEmbedded implements PostService, PostPersistanceFileService {
 
@@ -26,11 +26,14 @@ export class PostServiceEmbedded implements PostService, PostPersistanceFileServ
         return post;
     }
 
-    addPost(post: Post): boolean {
+    addPost(post: Post): void {
+        const user = this.userService.getUserById(post.userId);
+        if (!user) throw new HttpError(404, "User not found");
+
         if (this.posts.find(p => p.id === post.id))
-            return false;
+            throw new HttpError(409, "Post already exists");
+
         this.posts.push(post);
-        return true;
     }
 
     removePost(postId: number) {
@@ -38,12 +41,12 @@ export class PostServiceEmbedded implements PostService, PostPersistanceFileServ
         return index === -1 ? null : this.posts.splice(index, 1)[0];
     }
 
-    getPostsByUserName(userName: string): Post[] {
+    getPostsByName(userName: string): Post[] {
 
-        const user = this.userService.getUserByUserName(userName);
+        const user = this.userService.getUserByName(userName);
         if (!user) throw new HttpError(404, "User not found");
-        const {id} = user;
-        const posts = this.posts.filter(p => p.userId === id);
+        const uid = Number(user.id);
+        const posts = this.posts.filter(p => Number(p.userId) === uid);
         return [...posts]
     }
 
