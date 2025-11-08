@@ -27,8 +27,7 @@ export class PostController {
                 responseJson(res, 200, result);
             else
                 throw new HttpError(404, `Post with id ${postId} not found`);
-        }
-        else
+        } else
             throw new HttpError(400, "No request params found");
     }
 
@@ -41,8 +40,7 @@ export class PostController {
             throw new HttpError(404, `Post with userName ${userName} not found`);
         if (result) {
             responseJson(res, 200, result);
-        }
-        else {
+        } else {
             throw new HttpError(404, `Post with userName ${userName} not found`);
         }
     }
@@ -68,8 +66,7 @@ export class PostController {
                 responseText(res, 200, "Post was successfully removed")
             else
                 throw new HttpError(404, `Post with id ${postId} not found`);
-        }
-        else
+        } else
             throw new HttpError(400, "No request params found");
     }
 

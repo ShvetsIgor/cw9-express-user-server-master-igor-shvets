@@ -14,21 +14,21 @@ export class UserController {
     async addUser(req: Request, res: Response) {
 
         // try {
-           //const body = await parsBody(req);
-            const body = req.body; //заменили благодаря использованию миддлВара джейсон в сервере
+        //const body = await parsBody(req);
+        const body = req.body; //заменили благодаря использованию миддлВара джейсон в сервере
 
-            const {error} = userSchema.validate(body);
-            if (error)
-                throw new HttpError(400, error.message);
+        const {error} = userSchema.validate(body);
+        if (error)
+            throw new HttpError(400, error.message);
 
-            const result = this.userService.addUser(body as User);
-            if(result){
-                responseText(res, 201, "User was successfully added")
-            } else {
-                //responseText(res, 409, "User already exists")
-                throw new HttpError(409,"User already exists")
+        const result = this.userService.addUser(body as User);
+        if (result) {
+            responseText(res, 201, "User was successfully added")
+        } else {
+            //responseText(res, 409, "User already exists")
+            throw new HttpError(409, "User already exists")
 
-            }
+        }
         // } catch (e) {
         //     const err = e as Error;
         //      //responseText(res, 400, err.message)
@@ -38,18 +38,18 @@ export class UserController {
 
     getAllUsers(req: Request, res: Response) {
         const result = this.userService.getAllUsers();
-       responseJson(res, 200, result);
+        responseJson(res, 200, result);
     }
 
     removeUser(req: Request, res: Response) {
-         // const urlObj = new URL(req.url!, `http://${req.headers.host}`);
-         // const id = urlObj.searchParams.get('userId')
+        // const urlObj = new URL(req.url!, `http://${req.headers.host}`);
+        // const id = urlObj.searchParams.get('userId')
         const {userId} = req.query;
         const id = userId as string;
 
-        if(id){
+        if (id) {
             const removed = this.userService.removeUser(+id);
-            if(removed)  responseJson(res, 200, removed);
+            if (removed) responseJson(res, 200, removed);
             else responseText(res, 404, `User with id ${id} not found`)
         } else responseText(res, 400, "No request params found")
     }
@@ -61,9 +61,9 @@ export class UserController {
         const {userId} = req.query;
         const id = userId as string;
 
-        if(id){
+        if (id) {
             const result = this.userService.getUserById(+id);
-            if(result)  responseJson(res, 200, result);
+            if (result) responseJson(res, 200, result);
             else responseText(res, 404, `User with id ${id} not found`)
         } else responseText(res, 400, "No request params found")
     }
@@ -76,19 +76,19 @@ export class UserController {
         const {userId, newName} = req.query; //из квери вытягиваем все, и получается более коротко
         console.log(userId);
 
-        if(!userId || !newName) responseText(res, 400, "No request params found");
-        else{
+        if (!userId || !newName) responseText(res, 400, "No request params found");
+        else {
             const result = this.userService.updateUser(+userId, newName as string);
-            if(result) responseText(res, 200, "User successfully updated");
-            else responseText(res, 404,`User with id ${userId} not found`);
+            if (result) responseText(res, 200, "User successfully updated");
+            else responseText(res, 404, `User with id ${userId} not found`);
         }
 
     }
 
-    getUserByName(req: Request, res: Response){
+    getUserByName(req: Request, res: Response) {
         const {userName} = req.query;
         const result = this.userService.getUserByName(userName as string);
-        if(result)
+        if (result)
             responseJson(res, 200, result);
         else
             throw new HttpError(404, `User with userName ${userName} not found`);
